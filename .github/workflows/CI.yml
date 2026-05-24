@@ -9,6 +9,11 @@ on:
     branches:
       - '**'
 
+# Cancel in-progress runs for the same workflow and branch
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   codeQuality:
     name: Check code quality (lint and format)
