@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { isString, isObject, warn, hasLoadedNamespace } from '../src/utils.js';
+import { isString, isObject, isPlainObject, warn, hasLoadedNamespace } from '../src/utils.js';
 
 describe('isString', () => {
   it('should return true for strings', () => {
@@ -89,5 +89,36 @@ describe('hasLoadedNamespace', () => {
     });
 
     expect(result).toBe(false);
+  });
+});
+
+describe('isPlainObject', () => {
+  it('should return true for plain objects', () => {
+    expect(isPlainObject({})).toBe(true);
+    expect(isPlainObject({ key: 'value' })).toBe(true);
+    expect(isPlainObject(Object.create(null))).toBe(true);
+  });
+
+  it.each([[{}], [{ key: 'value' }]])(
+    'should return true for plain objects, testing %o',
+    (value) => {
+      expect(isPlainObject(value)).toBe(true);
+    },
+  );
+
+  it.each([
+    [undefined],
+    [null],
+    [1],
+    ['string'],
+    [[]],
+    [() => {}],
+    [new Date()],
+    [/regex/],
+    [new Error('test')],
+    [new Map()],
+    [new Set()],
+  ])('should return false for non-plain objects, testing %o', (value) => {
+    expect(isPlainObject(value)).toBe(false);
   });
 });
